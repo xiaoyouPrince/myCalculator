@@ -72,20 +72,16 @@ enum WorkLogKind: String, Codable, CaseIterable, Identifiable {
         self != .off
     }
 
-    /// 按日历日给出录入选项（周六日默认当休息日）。
+    /// 按日历日给出录入选项（周末和法定节假日默认当休息日；调休补班日按工作日）。
     nonisolated static func pickerCases(for date: Date, calendar: Calendar = .current) -> [WorkLogKind] {
-        let weekday = calendar.component(.weekday, from: date)
-        let isWeekend = weekday == 1 || weekday == 7
-        if isWeekend {
+        if RestDayCalendar.isRestDay(date, calendar: calendar) {
             return [.makeupWork, .weekendOvertime, .weekendCompensatory, .off]
         }
         return [.work, .off]
     }
 
     nonisolated static func defaultKind(for date: Date, calendar: Calendar = .current) -> WorkLogKind {
-        let weekday = calendar.component(.weekday, from: date)
-        let isWeekend = weekday == 1 || weekday == 7
-        return isWeekend ? .off : .work
+        RestDayCalendar.isRestDay(date, calendar: calendar) ? .off : .work
     }
 
     /// 兼容旧 JSON：请假类 → 不上班；未知 → 正常上班。

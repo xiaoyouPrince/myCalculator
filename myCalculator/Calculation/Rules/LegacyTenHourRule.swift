@@ -3,7 +3,7 @@ import Foundation
 struct LegacyTenHourRule: WorkCalculationRule {
     let id = WorkCalculationRuleID.legacyTenHour
     let title = "10 小时阈值（当前默认）"
-    let summary = "正常上班/补班按工作日规则；休息日加班工资=出勤扣饭后全计加班；换调休覆盖午休扣 1h"
+    let summary = "正常上班/补班按工作日规则；休息日扣除午休晚休后计加班；换调休同样扣除休息时段"
 
     func metrics(for context: WorkCalculationContext) -> WorkMetrics {
         let schedule = context.schedule
@@ -29,26 +29,24 @@ struct LegacyTenHourRule: WorkCalculationRule {
                 compensatoryLeaveHours: 0
             )
         case .weekendOvertime:
-            // 休息日主动加班（加班工资）：全部出勤都是加班时间，再扣午饭/晚饭
-            // <10h 扣午饭 1h；>10h 扣午饭+晚饭 2h；=10h 不扣（与申报扣减档位一致）
-            let restDayOvertime = restDayOvertimePayHours(workHours: Double(base.workMinutes) / 60.0)
-            let effective = restDayOvertime < 1.0 ? 0.0 : floor(restDayOvertime * 2.0) / 2.0
+            // 休息日加班工资：出勤扣除午休/晚休后全计加班；有效加班满 1 小时起算
+            let restDayOvertime = RestBreakPolicy.payableHours(for: schedule)
             return WorkMetrics(
                 workMinutes: base.workMinutes,
                 declaredWorkHours: base.declaredWorkHours,
                 overtimeHours: restDayOvertime,
-                effectiveOvertimeHours: effective,
+                effectiveOvertimeHours: RestBreakPolicy.effectiveHours(from: restDayOvertime),
                 compensatoryLeaveHours: 0
             )
         case .weekendCompensatory:
             // 换调休：申报仍按正常规则；不计加班工资
-            // 调休额度：出勤小时；若时间段覆盖 12:00–13:00 则再减 1 小时
+            // 调休额度：出勤扣除午休/晚休重叠时间
             return WorkMetrics(
                 workMinutes: base.workMinutes,
                 declaredWorkHours: base.declaredWorkHours,
                 overtimeHours: 0,
                 effectiveOvertimeHours: 0,
-                compensatoryLeaveHours: compensatoryLeaveHours(for: schedule, workMinutes: base.workMinutes)
+                compensatoryLeaveHours: RestBreakPolicy.payableHours(for: schedule)
             )
         case .off:
             return WorkMetrics(
@@ -130,27 +128,5 @@ struct LegacyTenHourRule: WorkCalculationRule {
         let overtimeHours = max(0, workHours - 10.0)
         let effectiveOvertimeHours = overtimeHours < 1.0 ? 0.0 : floor(overtimeHours * 2.0) / 2.0
         return (workMinutes, declaredWorkHours, overtimeHours, effectiveOvertimeHours)
-    }
-
-    /// 休息日加班工资：出勤全计加班，再按时长档位扣午饭/晚饭。
-    private func restDayOvertimePayHours(workHours: Double) -> Double {
-        if workHours < 10.0 {
-            return max(0.0, workHours - 1.0)
-        }
-        if workHours > 10.0 {
-            return max(0.0, workHours - 2.0)
-        }
-        return workHours
-    }
-
-    /// 换调休额度：覆盖 12:00–13:00 整段午休则扣 1 小时。
-    private func compensatoryLeaveHours(for schedule: WorkSchedule, workMinutes: Int) -> Double {
-        let workHours = Double(workMinutes) / 60.0
-        let startMinutes = schedule.startHour * 60 + schedule.startMinute
-        let endMinutes = schedule.endHour * 60 + schedule.endMinute
-        let noonStart = 12 * 60
-        let noonEnd = 13 * 60
-        let coversNoonBreak = startMinutes <= noonStart && endMinutes >= noonEnd
-        return max(0.0, coversNoonBreak ? workHours - 1.0 : workHours)
     }
 }

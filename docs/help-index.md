@@ -10,7 +10,7 @@
 
 ## 知识库（开发用，改算法先看）
 
-- `docs/attendance-and-overtime-rules.md`：2026-10-26 定稿的出勤类型、加班工资账、调休额度与对照用例（权威速查）。
+- `docs/attendance-and-overtime-rules.md`：出勤类型、加班工资账、调休额度与对照用例（权威速查；2026-12-23 起休息日按午休/晚休时段扣减）。
 
 ## 配套工具
 

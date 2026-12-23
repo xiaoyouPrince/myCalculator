@@ -378,9 +378,8 @@ struct MonthDayCell: View {
             calendar.component(.month, from: day.id) == calendar.component(.month, from: displayedMonthDate)
     }
 
-    private var isCalendarWeekend: Bool {
-        let weekday = Calendar.current.component(.weekday, from: day.id)
-        return weekday == 1 || weekday == 7
+    private var isCalendarRestDay: Bool {
+        RestDayCalendar.isRestDay(day.id)
     }
 
     private var summaryForegroundStyle: Color {
@@ -395,7 +394,7 @@ struct MonthDayCell: View {
             return Color.blue.opacity(0.14)
         }
         let monthFactor: Double = isInDisplayedMonth ? 1.0 : 0.45
-        if isCalendarWeekend {
+        if isCalendarRestDay {
             return Color.gray.opacity(0.08 * monthFactor)
         }
         return .clear

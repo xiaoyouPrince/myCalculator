@@ -37,7 +37,7 @@ struct WorkTimeInputPanel: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {
-                Text("不上班：不记录时间与工时（周六日默认休息）")
+                Text("不上班：不记录时间与工时（周末和法定节假日默认休息）")
                     .font(.body.weight(.medium))
                     .foregroundStyle(.secondary)
             }
@@ -70,9 +70,9 @@ struct WorkTimeInputPanel: View {
         case .makeupWork:
             return "补班：按正常工作日规则统计（与正常上班相同）"
         case .weekendOvertime:
-            return "休息日加班工资：出勤全计加班；<10h 扣午饭 1h，>10h 再扣晚饭共 2h"
+            return "休息日加班：扣除午休 12:00–13:00；晚休按 17:30–18:30 或 18:00–19:00 中更有利的一档扣；有效加班满 1 小时起算"
         case .weekendCompensatory:
-            return "换调休：不计加班工资；调休额度=出勤小时，若覆盖 12:00–13:00 再扣 1 小时"
+            return "换调休：不计加班工资；调休额度=出勤扣除午休、晚休重叠时间"
         case .off:
             return ""
         }

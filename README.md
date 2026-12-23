@@ -18,6 +18,8 @@
   - `Components/WeekCells.swift`：周视图表格单元组件
   - `Components/WorkSummaryLineText.swift`：工时摘要文本组件，支持有效加班数字着重展示
 - `myCalculator/Models/WorkScheduleModels.swift`：数据模型与工时计算模型
+- `myCalculator/Models/RestDayCalendar.swift`：周末、法定节假日与调休补班日判定
+- `myCalculator/Calculation/RestBreakPolicy.swift`：休息日午休 / 晚休扣减
 - `myCalculator/Stores/WorkScheduleStore.swift`：JSON 持久化读写
 - `myCalculator/Assets.xcassets`：图标与资源
 - `docs/`：项目文档、工程复盘和技术文章
@@ -120,11 +122,11 @@
 #### 2.2.3 简洁出勤类型（当前）
 
 - 工作日：**正常上班** / **不上班**
-- 休息日（周六日默认休息）：**补班** / **加班** / **换调休** / **不上班**
+- 休息日（周末和法定节假日默认休息；调休补班日按工作日）：**补班** / **加班** / **换调休** / **不上班**
 - 工时申报：凡上班都按上方正常规则统计（项目人力）
 - **补班**：与正常上班同一套加班规则（超 10h 才计加班）
-- **加班**（休息日·加班工资）：出勤全计加班；&lt;10h 扣午饭 1h，&gt;10h 扣午饭+晚饭 2h
-- **换调休**：不计加班工资；调休额度=出勤小时，若覆盖 12:00–13:00 再扣 1 小时
+- **加班**（休息日·加班工资）：扣除午休 `12:00–13:00`；晚休在 `17:30–18:30` 与 `18:00–19:00` 中取对用户更有利的一档，两档都完全覆盖时仍只扣 1 小时；有效加班满 1 小时起算
+- **换调休**：不计加班工资；调休额度=出勤扣除午休、晚休重叠时间
 
 详见 `docs/calculation-rules-guide.md` 与 `docs/requirements/REQ-004-simple-attendance-model.md`。
 
