@@ -7,9 +7,11 @@ struct WorkTimeInputPanel: View {
     @Binding var workEndTime: Date
     let onSave: () -> Void
     let onCancel: () -> Void
+    var onDelete: (() -> Void)? = nil
 
     @State private var showStartPicker = false
     @State private var showEndPicker = false
+    @State private var showDeleteConfirm = false
 
     private var dateTitle: String {
         targetDate.formatted(.dateTime.year().month().day().weekday(.abbreviated))
@@ -45,6 +47,11 @@ struct WorkTimeInputPanel: View {
             Spacer()
 
             HStack {
+                if onDelete != nil {
+                    Button("删除", role: .destructive) {
+                        showDeleteConfirm = true
+                    }
+                }
                 Spacer()
                 Button("取消", action: onCancel)
                 Button("保存", action: onSave)
@@ -52,6 +59,14 @@ struct WorkTimeInputPanel: View {
             }
         }
         .padding(20)
+        .confirmationDialog("删除当天记录？", isPresented: $showDeleteConfirm, titleVisibility: .visible) {
+            Button("删除记录", role: .destructive) {
+                onDelete?()
+            }
+            Button("取消", role: .cancel) {}
+        } message: {
+            Text("删除后当天恢复为未记录状态，可重新录入。")
+        }
     }
 
     private var pickerKinds: [WorkLogKind] {
@@ -86,6 +101,9 @@ struct WorkDetailPanel: View {
     let emphasizesEffectiveOvertime: Bool
     let onEdit: () -> Void
     let onClose: () -> Void
+    var onDelete: (() -> Void)? = nil
+
+    @State private var showDeleteConfirm = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -113,11 +131,24 @@ struct WorkDetailPanel: View {
             HStack {
                 Button("关闭", action: onClose)
                 Spacer()
+                if onDelete != nil {
+                    Button("删除", role: .destructive) {
+                        showDeleteConfirm = true
+                    }
+                }
                 Button("编辑", action: onEdit)
                     .buttonStyle(.borderedProminent)
             }
         }
         .padding(20)
+        .confirmationDialog("删除当天记录？", isPresented: $showDeleteConfirm, titleVisibility: .visible) {
+            Button("删除记录", role: .destructive) {
+                onDelete?()
+            }
+            Button("取消", role: .cancel) {}
+        } message: {
+            Text("删除后当天恢复为未记录状态，可重新录入。")
+        }
     }
 }
 

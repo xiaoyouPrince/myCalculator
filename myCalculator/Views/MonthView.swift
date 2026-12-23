@@ -77,7 +77,10 @@ struct MonthView: View {
                         summary: summary,
                         emphasizesEffectiveOvertime: emphasizesEffectiveOvertime,
                         onEdit: { isEditingTime = true },
-                        onClose: { selectedPanelDate = nil }
+                        onClose: { selectedPanelDate = nil },
+                        onDelete: {
+                            deleteSchedule(on: panelDate)
+                        }
                     )
                     .frame(width: 420, height: 340)
                 } else {
@@ -94,6 +97,9 @@ struct MonthView: View {
                         },
                         onCancel: {
                             selectedPanelDate = nil
+                        },
+                        onDelete: daySchedules[normalizedDay(panelDate)] == nil ? nil : {
+                            deleteSchedule(on: panelDate)
                         }
                     )
                     .frame(width: 380, height: 320)
@@ -223,6 +229,13 @@ struct MonthView: View {
 
     private func persistSchedules() {
         WorkScheduleStore.save(daySchedules)
+    }
+
+    private func deleteSchedule(on targetDate: Date) {
+        let key = normalizedDay(targetDate)
+        daySchedules.removeValue(forKey: key)
+        persistSchedules()
+        selectedPanelDate = nil
     }
 
     private var monthTitle: String {

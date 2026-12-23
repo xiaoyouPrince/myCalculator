@@ -6,6 +6,7 @@ struct DayView: View {
     @Binding var emphasizesEffectiveOvertime: Bool
     @Environment(\.workCalculationRuleID) private var workCalculationRuleID
     @State private var showEditPanel = false
+    @State private var showDeleteConfirm = false
     @State private var selectedKind: WorkLogKind = .work
     @State private var workStartTime: Date = DayView.makeTime(hour: 9, minute: 0)
     @State private var workEndTime: Date = DayView.makeTime(hour: 18, minute: 0)
@@ -16,6 +17,11 @@ struct DayView: View {
                 Text("日视图")
                     .font(.title2.bold())
                 Spacer()
+                if selectedDaySummary != nil {
+                    Button("删除", role: .destructive) {
+                        showDeleteConfirm = true
+                    }
+                }
                 Button("编辑") {
                     prepareEditor()
                     showEditPanel = true
@@ -56,10 +62,28 @@ struct DayView: View {
                 },
                 onCancel: {
                     showEditPanel = false
+                },
+                onDelete: daySchedules[normalizedDay(date)] == nil ? nil : {
+                    deleteCurrentDay()
+                    showEditPanel = false
                 }
             )
             .frame(width: 380, height: 320)
         }
+        .confirmationDialog("删除当天记录？", isPresented: $showDeleteConfirm, titleVisibility: .visible) {
+            Button("删除记录", role: .destructive) {
+                deleteCurrentDay()
+            }
+            Button("取消", role: .cancel) {}
+        } message: {
+            Text("删除后当天恢复为未记录状态，可重新录入。")
+        }
+    }
+
+    private func deleteCurrentDay() {
+        let key = normalizedDay(date)
+        daySchedules.removeValue(forKey: key)
+        WorkScheduleStore.save(daySchedules)
     }
 
     private var selectedDaySummary: MonthScheduleSummary? {
