@@ -319,6 +319,7 @@ struct MonthDayCell: View {
     let scheduleSummary: MonthScheduleSummary?
     let emphasizesEffectiveOvertime: Bool
     let onTap: () -> Void
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         Button(action: onTap) {
@@ -326,7 +327,7 @@ struct MonthDayCell: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("\(day.day)")
                         .font(.subheadline)
-                        .foregroundStyle(isInDisplayedMonth ? Color.black.opacity(0.82) : Color.secondary.opacity(0.45))
+                        .foregroundStyle(dayNumberForeground)
                         .padding(.top, 8)
                         .padding(.leading, 8)
 
@@ -389,6 +390,14 @@ struct MonthDayCell: View {
         let calendar = Calendar.current
         return calendar.component(.year, from: day.id) == calendar.component(.year, from: displayedMonthDate) &&
             calendar.component(.month, from: day.id) == calendar.component(.month, from: displayedMonthDate)
+    }
+
+    /// 浅色模式沿用深色数字；深色模式使用浅色数字，保证格子对比度。
+    private var dayNumberForeground: Color {
+        if isInDisplayedMonth {
+            return colorScheme == .dark ? Color.white.opacity(0.92) : Color.black.opacity(0.82)
+        }
+        return colorScheme == .dark ? Color.white.opacity(0.45) : Color.secondary.opacity(0.45)
     }
 
     private var isCalendarRestDay: Bool {
