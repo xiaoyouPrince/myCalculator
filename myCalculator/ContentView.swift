@@ -50,7 +50,8 @@ struct ContentView: View {
     @State private var exportFilename = "work-schedules"
     @State private var isExporting = false
     @State private var emphasizesEffectiveOvertime = true
-    @AppStorage("selectedCalculationRuleID") private var selectedCalculationRuleID = WorkCalculationRegistry.defaultRuleID
+    @State private var isShowingCalculationRules = false
+    private let calculationRuleID = WorkCalculationRegistry.defaultRuleID
 
     var body: some View {
         NavigationSplitView {
@@ -78,10 +79,15 @@ struct ContentView: View {
                     .background(Color(.windowBackgroundColor))
             }
         }
-        .environment(\.workCalculationRuleID, selectedCalculationRuleID)
+        .environment(\.workCalculationRuleID, calculationRuleID)
         .navigationSplitViewStyle(.balanced)
         .onAppear {
             daySchedules = WorkScheduleStore.load()
+        }
+        .sheet(isPresented: $isShowingCalculationRules) {
+            CalculationRulesSheet {
+                isShowingCalculationRules = false
+            }
         }
         .fileExporter(
             isPresented: $isExporting,
@@ -102,7 +108,7 @@ struct ContentView: View {
     private func exportSchedulesCSV(scope: ScheduleExportScope) {
         let schedules = schedulesForExport(scope: scope)
         exportDocument = TextExportDocument(
-            content: WorkScheduleStore.exportCSV(from: schedules, ruleID: selectedCalculationRuleID)
+            content: WorkScheduleStore.exportCSV(from: schedules, ruleID: calculationRuleID)
         )
         exportContentType = .commaSeparatedText
         exportFilename = exportFilename(prefix: "work-schedules", scope: scope)
@@ -173,7 +179,7 @@ struct ContentView: View {
 
             Spacer()
 
-            calculationRulePicker
+            calculationRuleButton
 
             Toggle("着重展示", isOn: $emphasizesEffectiveOvertime)
                 .toggleStyle(.switch)
@@ -191,19 +197,12 @@ struct ContentView: View {
         .background(.thinMaterial)
     }
 
-    private var calculationRulePicker: some View {
-        Picker("计算规则", selection: $selectedCalculationRuleID) {
-            ForEach(WorkCalculationRegistry.all, id: \.id) { rule in
-                Text(rule.title).tag(rule.id)
-            }
+    private var calculationRuleButton: some View {
+        Button("计算规则") {
+            isShowingCalculationRules = true
         }
-        .pickerStyle(.menu)
-        .frame(maxWidth: 220)
-        .help(selectedCalculationRuleSummary)
-    }
-
-    private var selectedCalculationRuleSummary: String {
-        WorkCalculationRegistry.rule(id: selectedCalculationRuleID).summary
+        .buttonStyle(.bordered)
+        .help("查看当前计算规则和示例")
     }
 }
 

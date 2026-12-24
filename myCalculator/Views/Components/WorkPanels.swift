@@ -87,7 +87,7 @@ struct WorkTimeInputPanel: View {
         case .weekendOvertime:
             return "休息日加班：扣除午休 12:00–13:00；晚休按 17:30–18:30 或 18:00–19:00 中更有利的一档扣；有效加班满 1 小时起算"
         case .weekendCompensatory:
-            return "换调休：不计加班工资；调休额度=出勤扣除午休、晚休重叠时间"
+            return "换调休：不计加班工资；调休额度=出勤扣除午休 12:00–13:00 重叠时间"
         case .off:
             return ""
         }

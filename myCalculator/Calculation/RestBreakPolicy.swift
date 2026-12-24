@@ -1,6 +1,6 @@
 import Foundation
 
-/// 休息日休息时段。与上下班区间重叠的时间不计入加班工资 / 调休额度。
+/// 休息日休息时段。加班工资扣除午休和晚休；换调休只扣除午休。
 enum RestBreakPolicy {
     /// 午休 12:00–13:00
     nonisolated static let lunchStartMinutes = 12 * 60
@@ -32,6 +32,20 @@ enum RestBreakPolicy {
 
     nonisolated static func payableHours(for schedule: WorkSchedule) -> Double {
         payableHours(
+            startMinutes: schedule.startHour * 60 + schedule.startMinute,
+            endMinutes: schedule.endHour * 60 + schedule.endMinute
+        )
+    }
+
+    /// 换调休额度：出勤只扣除与午休 `12:00–13:00` 重叠的时间。
+    nonisolated static func compensatoryHours(startMinutes: Int, endMinutes: Int) -> Double {
+        let workMinutes = max(0, endMinutes - startMinutes)
+        let lunchMinutes = overlapMinutes(startMinutes, endMinutes, lunchStartMinutes, lunchEndMinutes)
+        return Double(max(0, workMinutes - lunchMinutes)) / 60.0
+    }
+
+    nonisolated static func compensatoryHours(for schedule: WorkSchedule) -> Double {
+        compensatoryHours(
             startMinutes: schedule.startHour * 60 + schedule.startMinute,
             endMinutes: schedule.endHour * 60 + schedule.endMinute
         )

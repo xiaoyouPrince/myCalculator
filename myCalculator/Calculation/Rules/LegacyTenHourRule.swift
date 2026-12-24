@@ -3,7 +3,7 @@ import Foundation
 struct LegacyTenHourRule: WorkCalculationRule {
     let id = WorkCalculationRuleID.legacyTenHour
     let title = "10 小时阈值（当前默认）"
-    let summary = "正常上班/补班按工作日规则；休息日扣除午休晚休后计加班；换调休同样扣除休息时段"
+    let summary = "正常上班/补班按工作日规则；休息日扣除午休晚休后计加班；换调休只扣除午休"
 
     func metrics(for context: WorkCalculationContext) -> WorkMetrics {
         let schedule = context.schedule
@@ -40,13 +40,13 @@ struct LegacyTenHourRule: WorkCalculationRule {
             )
         case .weekendCompensatory:
             // 换调休：申报仍按正常规则；不计加班工资
-            // 调休额度：出勤扣除午休/晚休重叠时间
+            // 调休额度：出勤只扣除午休 12:00–13:00 重叠时间
             return WorkMetrics(
                 workMinutes: base.workMinutes,
                 declaredWorkHours: base.declaredWorkHours,
                 overtimeHours: 0,
                 effectiveOvertimeHours: 0,
-                compensatoryLeaveHours: RestBreakPolicy.payableHours(for: schedule)
+                compensatoryLeaveHours: RestBreakPolicy.compensatoryHours(for: schedule)
             )
         case .off:
             return WorkMetrics(
