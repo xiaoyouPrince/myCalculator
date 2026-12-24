@@ -8,10 +8,11 @@ struct SidebarView: View {
     let onOpenJSONFile: () -> Void
     let onExportCSV: (ScheduleExportScope) -> Void
     let onExportMinimalJSON: (ScheduleExportScope) -> Void
-    private let bottomOverlayHeight: CGFloat = 148
+    private let bottomOverlayHeight: CGFloat = 184
     private let bottomHorizontalPadding: CGFloat = 32
     @State private var isShowingCSVScopePicker = false
     @State private var isShowingMinimalJSONScopePicker = false
+    @State private var isShowingOvertimeMealExport = false
 
     var body: some View {
         GeometryReader { proxy in
@@ -120,6 +121,14 @@ struct SidebarView: View {
                                 }
                                 .buttonStyle(.bordered)
                                 .frame(maxWidth: .infinity)
+
+                                Button {
+                                    isShowingOvertimeMealExport = true
+                                } label: {
+                                    exportButtonLabel(title: "导出餐费报销日期", systemImage: "yensign.circle", showsChevron: false)
+                                }
+                                .buttonStyle(.bordered)
+                                .frame(maxWidth: .infinity)
                             }
                             .padding(.horizontal, bottomHorizontalPadding)
                         }
@@ -129,6 +138,13 @@ struct SidebarView: View {
             }
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
             .clipped()
+        }
+        .sheet(isPresented: $isShowingOvertimeMealExport) {
+            OvertimeMealExportSheet(
+                daySchedules: daySchedules,
+                ruleID: workCalculationRuleID,
+                onClose: { isShowingOvertimeMealExport = false }
+            )
         }
         .background(
             LinearGradient(
