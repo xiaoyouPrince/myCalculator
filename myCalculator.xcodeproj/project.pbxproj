@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		71FDFBDA1D5A41FE9C4EE078 /* README.md */ = {isa = PBXBuildFile; fileRef = 96ED2AEE0703435EB54EE078; };
+		71FDFBDA1D5A41FE9C4EE078 /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = 96ED2AEE0703435EB54EE078 /* README.md */; };
 		B4CE9E912F87AA0F008187A8 /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = B4CE9E902F87AA0F008187A8 /* README.md */; };
 		B4CE9E932F883A39008187A8 /* swiftui-uikit-mental-models.md in Resources */ = {isa = PBXBuildFile; fileRef = B4CE9E922F883A39008187A8 /* swiftui-uikit-mental-models.md */; };
 		B4CE9E962F883EC0008187A8 /* help-index.md in Resources */ = {isa = PBXBuildFile; fileRef = B4CE9E952F883EC0008187A8 /* help-index.md */; };
@@ -136,15 +136,12 @@
 		};
 /* End PBXProject section */
 
-/* Begin PBXBuildRule section */
-							/* End PBXBuildRule section */
-
 /* Begin PBXResourcesBuildPhase section */
 		B4CE9E442F878514008187A8 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				71FDFBDA1D5A41FE9C4EE078 /* README.md */,
+				71FDFBDA1D5A41FE9C4EE078 /* README.md in Resources */,
 				B4CE9E912F87AA0F008187A8 /* README.md in Resources */,
 				B4CE9E932F883A39008187A8 /* swiftui-uikit-mental-models.md in Resources */,
 				B4CE9E962F883EC0008187A8 /* help-index.md in Resources */,
@@ -155,9 +152,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
-
-/* Begin PBXShellScriptBuildPhase section */
-/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		B4CE9E422F878514008187A8 /* Sources */ = {
@@ -313,7 +307,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 26.2;
-				MARKETING_VERSION = 1.2;
+				MARKETING_VERSION = 1.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.xiaoyou.myCalculator;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -357,7 +351,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 26.2;
-				MARKETING_VERSION = 1.2;
+				MARKETING_VERSION = 1.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.xiaoyou.myCalculator;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
